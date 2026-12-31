@@ -130,6 +130,18 @@ h3 {
   display: block;
 }
 
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  #zonelist, #weekday {
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+
+  #zonelist {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+}
+
 .options-section {
   font-size: 0.8em;
   margin-bottom: 1em;
