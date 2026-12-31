@@ -3,6 +3,7 @@
   "version": "0.1.4",
   "description": "Simple time zone enabled clock as Chrome extension.",
   "scripts": {
+    "test": "node --test test/options.test.js",
     "clean": "rm -rf dist",
     "sass": "sass src/scss:dist/css",
     "copy:static": "cpx 'src/**/*.{js,html,png,json}' dist/",
@@ -25,6 +26,7 @@
     "jquery": "^3.7.1",
     "jquery-ui": "^1.14.1",
     "jquery-ui-themes": "^1.12.0",
+    "jsdom": "^24.1.3",
     "onchange": "^7.1.0",
     "sass": "^1.89.2"
   }

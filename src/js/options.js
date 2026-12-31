@@ -1,6 +1,6 @@
 'use strict';
 
-/*global load_settings, parseZonelist, initUI, globals */
+/*global $, Intl, load_settings, parseZonelist, initUI, globals */
 
 // Saves options to chrome.storage
 function save_settings() {
@@ -19,8 +19,10 @@ function save_settings() {
 // stored in chrome.storage.
 function restore_settings() {
   load_settings(function(settings) {
-    globals.settings = settings
-    document.getElementById('zonelist').value = settings.zonelist;
+    globals.settings = settings;
+    var field = document.getElementById('zonelist');
+    field.value = settings.zonelist;
+    setup_zone_suggestions(field);
     document.getElementById('weekday').selectedIndex = settings.week_start_day;
     update_zones();
   });
@@ -56,6 +58,39 @@ function update_datepicker() {
   globals.settings.week_start_day = $('#weekday').val();
   globals.update_datepicker = true;
   initUI();
+}
+
+function setup_zone_suggestions(field) {
+  if (typeof Intl.supportedValuesOf !== 'function') {
+    return;
+  }
+
+  var zones = Intl.supportedValuesOf('timeZone');
+  var start, end;
+  $(field).autocomplete({
+    source: function(request, respond) {
+      var pos = field.selectionStart;
+      var entry = field.value.slice(0, pos).split(/[,\n\r]/).pop();
+      var query = entry.trim().toLowerCase().replace(/ /g, '_');
+      if (query.length < 2 || entry.indexOf(':') !== -1) {
+        respond([]);
+        return;
+      }
+
+      start = pos - entry.length + entry.search(/\S/);
+      end = pos + field.value.slice(pos).split(/[:,\n\r]/)[0].length;
+      respond(zones.filter(function(zone) {
+        return zone.toLowerCase().indexOf(query) !== -1;
+      }).slice(0, 10));
+    },
+    // jQuery UI would otherwise replace the entire list while navigating.
+    focus: function() { return false; },
+    select: function(event, ui) {
+      field.setRangeText(ui.item.value, start, end, 'end');
+      update_zones();
+      return false;
+    }
+  });
 }
 
 document.addEventListener('DOMContentLoaded', restore_settings);
